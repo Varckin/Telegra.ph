@@ -93,6 +93,9 @@
             {% translate 'editor.video_prompt' as i18n_video_prompt %}
             {% translate 'editor.video_not_supported' as i18n_video_not_supported %}
             {% translate 'editor.youtube_player_title' as i18n_youtube_player_title %}
+            {% translate 'editor.stats_words' as i18n_stats_words %}
+            {% translate 'editor.stats_chars' as i18n_stats_chars %}
+            {% translate 'editor.stats_sentences' as i18n_stats_sentences %}
             window.appLocale = "{{ request.locale|default:'en'|escapejs }}";
             window.i18n = {
                 draft_restored: "{{ i18n_draft_restored|escapejs }}",
@@ -116,7 +119,10 @@
                 video_title: "{{ i18n_video_title|escapejs }}",
                 video_prompt: "{{ i18n_video_prompt|escapejs }}",
                 video_not_supported: "{{ i18n_video_not_supported|escapejs }}",
-                youtube_player_title: "{{ i18n_youtube_player_title|escapejs }}"
+                youtube_player_title: "{{ i18n_youtube_player_title|escapejs }}",
+                stats_words: "{{ i18n_stats_words|escapejs }}",
+                stats_chars: "{{ i18n_stats_chars|escapejs }}",
+                stats_sentences: "{{ i18n_stats_sentences|escapejs }}"
             };
         </script>
         <script src="{% static 'js/base.js' %}"></script>

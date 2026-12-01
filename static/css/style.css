@@ -1536,6 +1536,47 @@ body.page-post {
     padding: 0.4rem 0.8rem;
 }
 
+.editor-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.3rem 1.25rem;
+    margin-top: 0.8rem;
+    padding-right: 0.3rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.editor-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.editor-stat + .editor-stat {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-color);
+}
+
+.editor-stat-value {
+    color: var(--text-secondary);
+    font-weight: 600;
+    transition: color var(--transition-fast);
+}
+
+.EasyMDEContainer:focus-within + .editor-stats .editor-stat-value {
+    color: var(--accent-hover);
+}
+
+.editor-stat-label {
+    letter-spacing: 0.01em;
+}
+
 .EasyMDEContainer .editor-preview iframe.youtube-short,
 .EasyMDEContainer .editor-preview-side iframe.youtube-short {
     aspect-ratio: 9 / 16;
@@ -1770,6 +1811,15 @@ body.page-post {
     .EasyMDEContainer .editor-toolbar button {
         width: 30px;
         height: 28px;
+    }
+
+    .editor-stats {
+        gap: 0.2rem 0.8rem;
+        font-size: 0.75rem;
+    }
+
+    .editor-stat + .editor-stat {
+        padding-left: 0.8rem;
     }
 }
 

@@ -66,6 +66,9 @@
     "video_title": "Wstaw wideo",
     "video_prompt": "Wklej adres URL wideo lub gotowy kod HTML:",
     "video_not_supported": "Twoja przeglądarka nie obsługuje znacznika video.",
-    "youtube_player_title": "Odtwarzacz wideo YouTube"
+    "youtube_player_title": "Odtwarzacz wideo YouTube",
+    "stats_words": "Słowa",
+    "stats_chars": "Znaki",
+    "stats_sentences": "Zdania"
   }
 }

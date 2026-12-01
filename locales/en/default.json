@@ -66,6 +66,9 @@
     "video_title": "Insert video",
     "video_prompt": "Paste a video URL or embed HTML code:",
     "video_not_supported": "Your browser does not support the video tag.",
-    "youtube_player_title": "YouTube video player"
+    "youtube_player_title": "YouTube video player",
+    "stats_words": "Words",
+    "stats_chars": "Characters",
+    "stats_sentences": "Sentences"
   }
 }

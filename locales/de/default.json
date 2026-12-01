@@ -66,6 +66,9 @@
     "video_title": "Video einfügen",
     "video_prompt": "Video-URL oder fertigen HTML-Code einfügen:",
     "video_not_supported": "Dein Browser unterstützt das Video-Tag nicht.",
-    "youtube_player_title": "YouTube-Videoplayer"
+    "youtube_player_title": "YouTube-Videoplayer",
+    "stats_words": "Wörter",
+    "stats_chars": "Zeichen",
+    "stats_sentences": "Sätze"
   }
 }

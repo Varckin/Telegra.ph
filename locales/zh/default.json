@@ -66,6 +66,9 @@
     "video_title": "插入视频",
     "video_prompt": "粘贴视频链接或现成的HTML代码：",
     "video_not_supported": "您的浏览器不支持视频标签。",
-    "youtube_player_title": "YouTube 视频播放器"
+    "youtube_player_title": "YouTube 视频播放器",
+    "stats_words": "字数",
+    "stats_chars": "字符",
+    "stats_sentences": "句子"
   }
 }

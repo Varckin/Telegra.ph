@@ -66,6 +66,9 @@
     "video_title": "Вставить видео",
     "video_prompt": "Вставьте ссылку на видео или готовый HTML-код:",
     "video_not_supported": "Ваш браузер не поддерживает тег video.",
-    "youtube_player_title": "Видеоплеер YouTube"
+    "youtube_player_title": "Видеоплеер YouTube",
+    "stats_words": "Слова",
+    "stats_chars": "Символы",
+    "stats_sentences": "Предложения"
   }
 }

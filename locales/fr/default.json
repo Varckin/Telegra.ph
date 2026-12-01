@@ -66,6 +66,9 @@
     "video_title": "Insérer une vidéo",
     "video_prompt": "Collez une URL de vidéo ou le code HTML prêt :",
     "video_not_supported": "Votre navigateur ne prend pas en charge la balise vidéo.",
-    "youtube_player_title": "Lecteur vidéo YouTube"
+    "youtube_player_title": "Lecteur vidéo YouTube",
+    "stats_words": "Mots",
+    "stats_chars": "Caractères",
+    "stats_sentences": "Phrases"
   }
 }

@@ -20,6 +20,10 @@
     };
 
     var CREATE_DRAFT_KEY = 'blog_draft_create';
+    var STATS_UPDATE_DELAY = 160;
+    var CJK_CHAR_RANGES = '\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af';
+    var WORD_CHAR_RANGES = 'A-Za-z0-9\u00c0-\u024f\u0370-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u1e00-\u1eff' + CJK_CHAR_RANGES;
+    var SENTENCE_SPLIT_PATTERN = /[.!?\u2026]+["'\u00bb\u201d\u2019)\]]*\s+/;
 
     function t(key, fallback) {
         var dict = window.i18n || {};
@@ -159,6 +163,121 @@
         editor.codemirror.replaceSelection(embedCode);
     }
 
+    function countWords(text) {
+        if (!text) {
+            return 0;
+        }
+        var cjkMatches = text.match(new RegExp('[' + CJK_CHAR_RANGES + ']', 'g'));
+        var withoutCjk = text.replace(new RegExp('[' + CJK_CHAR_RANGES + ']', 'g'), ' ');
+        var runs = withoutCjk.match(/\S+/g) || [];
+        var letterPattern = new RegExp('[' + WORD_CHAR_RANGES + ']');
+        var wordCount = 0;
+        for (var i = 0; i < runs.length; i++) {
+            if (letterPattern.test(runs[i])) {
+                wordCount++;
+            }
+        }
+        return cjkMatches ? cjkMatches.length + wordCount : wordCount;
+    }
+
+    function countCharacters(text) {
+        if (!text) {
+            return 0;
+        }
+        return Array.from(text).length;
+    }
+
+    function countSentences(text) {
+        if (!text) {
+            return 0;
+        }
+        var normalized = text.replace(/\s+/g, ' ').trim();
+        if (!normalized) {
+            return 0;
+        }
+        var parts = normalized.split(SENTENCE_SPLIT_PATTERN);
+        var letterPattern = new RegExp('[' + WORD_CHAR_RANGES + ']');
+        var count = 0;
+        for (var i = 0; i < parts.length; i++) {
+            if (letterPattern.test(parts[i])) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    function formatStatNumber(value) {
+        var locale = LOCALE_MAP[window.appLocale] || LOCALE_MAP.en;
+        try {
+            return value.toLocaleString(locale);
+        } catch (e) {
+            return String(value);
+        }
+    }
+
+    function attachStatsBar(editor, hostElement) {
+        if (!editor || !editor.codemirror) {
+            return;
+        }
+
+        var bar = document.createElement('div');
+        bar.className = 'editor-stats';
+
+        var defs = [
+            ['words', t('stats_words', 'Words')],
+            ['chars', t('stats_chars', 'Characters')],
+            ['sentences', t('stats_sentences', 'Sentences')]
+        ];
+
+        var values = {};
+
+        for (var i = 0; i < defs.length; i++) {
+            var item = document.createElement('span');
+            item.className = 'editor-stat editor-stat-' + defs[i][0];
+
+            var valueNode = document.createElement('span');
+            valueNode.className = 'editor-stat-value';
+            valueNode.textContent = '0';
+
+            var labelNode = document.createElement('span');
+            labelNode.className = 'editor-stat-label';
+            labelNode.textContent = defs[i][1];
+
+            item.appendChild(valueNode);
+            item.appendChild(labelNode);
+            bar.appendChild(item);
+
+            values[defs[i][0]] = valueNode;
+        }
+
+        var updateTimer = null;
+
+        function updateNow() {
+            var text = editor.value() || '';
+            values.words.textContent = formatStatNumber(countWords(text));
+            values.chars.textContent = formatStatNumber(countCharacters(text));
+            values.sentences.textContent = formatStatNumber(countSentences(text));
+        }
+
+        function scheduleUpdate() {
+            if (updateTimer) {
+                clearTimeout(updateTimer);
+            }
+            updateTimer = setTimeout(updateNow, STATS_UPDATE_DELAY);
+        }
+
+        editor.codemirror.on('change', scheduleUpdate);
+
+        var container = editor.codemirror.getWrapperElement().parentNode;
+        if (container && container.parentNode) {
+            container.insertAdjacentElement('afterend', bar);
+        } else if (hostElement && hostElement.parentNode) {
+            hostElement.insertAdjacentElement('beforebegin', bar);
+        }
+
+        updateNow();
+    }
+
     function createEditor(element) {
         var customVideoButton = {
             name: 'video',
@@ -169,7 +288,7 @@
             title: t('video_title', 'Insert video')
         };
 
-        return new EasyMDE({
+        var editor = new EasyMDE({
             element: element,
             spellChecker: false,
             nativeSpellcheck: false,
@@ -208,6 +327,10 @@
                 'guide'
             ]
         });
+
+        attachStatsBar(editor, element);
+
+        return editor;
     }
 
     function saveDraftToLocalStorage(key, title, content) {

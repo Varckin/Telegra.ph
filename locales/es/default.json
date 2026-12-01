@@ -66,6 +66,9 @@
     "video_title": "Insertar video",
     "video_prompt": "Pega una URL de video o el código HTML listo:",
     "video_not_supported": "Tu navegador no admite la etiqueta de video.",
-    "youtube_player_title": "Reproductor de video de YouTube"
+    "youtube_player_title": "Reproductor de video de YouTube",
+    "stats_words": "Palabras",
+    "stats_chars": "Caracteres",
+    "stats_sentences": "Oraciones"
   }
 }
