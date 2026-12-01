@@ -86,6 +86,19 @@
         return document.body.classList.contains('is-editing');
     }
 
+    function tocTargetsAlive() {
+        if (!tocItems.length) {
+            return false;
+        }
+        for (var i = 0; i < tocItems.length; i++) {
+            var element = tocItems[i].element;
+            if (!element || !element.isConnected) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     function getContentSignature() {
         var headings = contentView.querySelectorAll('h1, h2, h3, h4, h5, h6');
         var parts = [];
@@ -277,6 +290,7 @@
         }
         var target = document.getElementById(button.dataset.targetId);
         if (!target || !contentView.contains(target)) {
+            scheduleRebuild();
             return;
         }
 
@@ -487,7 +501,7 @@
             enhanceTables();
             enhanceCodeBlocks();
             updateReadingTime();
-            if (tocList.childElementCount > 0 && getContentSignature() === lastSignature) {
+            if (tocList.childElementCount > 0 && tocTargetsAlive() && getContentSignature() === lastSignature) {
                 cacheHeadingOffsets();
                 return;
             }
