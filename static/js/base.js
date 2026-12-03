@@ -278,6 +278,33 @@
         updateNow();
     }
 
+    function refreshEditorWhenFontsReady(editor) {
+        var cm = editor.codemirror;
+        if (!cm || typeof document.fonts === 'undefined') {
+            return;
+        }
+
+        function safeRefresh() {
+            try {
+                cm.refresh();
+            } catch (e) {
+                console.warn('Editor font re-measure failed:', e);
+            }
+        }
+
+        if (document.fonts.status === 'loaded') {
+            safeRefresh();
+        }
+
+        if (document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+            document.fonts.ready.then(safeRefresh);
+        }
+
+        if (typeof document.fonts.addEventListener === 'function') {
+            document.fonts.addEventListener('loadingdone', safeRefresh);
+        }
+    }
+
     function createEditor(element) {
         var customVideoButton = {
             name: 'video',
@@ -329,6 +356,7 @@
         });
 
         attachStatsBar(editor, element);
+        refreshEditorWhenFontsReady(editor);
 
         return editor;
     }
