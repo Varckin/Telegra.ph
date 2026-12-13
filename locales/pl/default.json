@@ -71,5 +71,9 @@
     "stats_words": "Słowa",
     "stats_chars": "Znaki",
     "stats_sentences": "Zdania"
+  },
+  "theme": {
+    "to_light": "Przełącz na jasny motyw",
+    "to_dark": "Przełącz na ciemny motyw"
   }
 }

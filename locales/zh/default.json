@@ -71,5 +71,9 @@
     "stats_words": "字数",
     "stats_chars": "字符",
     "stats_sentences": "句子"
+  },
+  "theme": {
+    "to_light": "切换到浅色主题",
+    "to_dark": "切换到深色主题"
   }
 }

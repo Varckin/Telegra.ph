@@ -509,3 +509,7 @@ body.is-editing #nav-sidebar {
         box-shadow: 0 0 8px rgba(108, 140, 255, 0.5);
     }
 }
+
+html[data-theme="light"] #top-progress-container {
+    background: rgba(15, 21, 40, 0.08);
+}

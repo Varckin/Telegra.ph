@@ -8,7 +8,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="{% translate 'site.description' %}">
         <meta name="theme-color" content="#0b0d12">
-        <meta name="color-scheme" content="dark">
+        <meta name="color-scheme" content="dark light">
+        <script>
+            (function () {
+                try {
+                    if (localStorage.getItem('quicknote-theme') === 'light') {
+                        document.documentElement.setAttribute('data-theme', 'light');
+                    }
+                } catch (e) {  }
+            })();
+        </script>
         {% block og_meta %}{% endblock %}
         <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
         <title>{% block title %}{% translate 'site.title' %}{% endblock %}</title>
@@ -42,7 +51,25 @@
                     <a href="https://varckin.xyz" target="_blank" rel="noopener noreferrer">Markus Varckin</a>
                 </p>
 
-                <form action="{% url 'set_language' %}" method="post" class="language-form">
+                <div class="footer-controls">
+                    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="{% translate 'theme.to_light' %}">
+                        <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2"/>
+                            <path d="M12 20v2"/>
+                            <path d="m4.93 4.93 1.41 1.41"/>
+                            <path d="m17.66 17.66 1.41 1.41"/>
+                            <path d="M2 12h2"/>
+                            <path d="M20 12h2"/>
+                            <path d="m6.34 17.66-1.41 1.41"/>
+                            <path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                        <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                    </button>
+
+                    <form action="{% url 'set_language' %}" method="post" class="language-form">
                     {% csrf_token %}
                     <span class="language-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +92,8 @@
                             <path d="m6 9 6 6 6-6"/>
                         </svg>
                     </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </footer>
 
@@ -96,6 +124,8 @@
             {% translate 'editor.stats_words' as i18n_stats_words %}
             {% translate 'editor.stats_chars' as i18n_stats_chars %}
             {% translate 'editor.stats_sentences' as i18n_stats_sentences %}
+            {% translate 'theme.to_light' as i18n_theme_to_light %}
+            {% translate 'theme.to_dark' as i18n_theme_to_dark %}
             window.appLocale = "{{ request.locale|default:'en'|escapejs }}";
             window.i18n = {
                 draft_restored: "{{ i18n_draft_restored|escapejs }}",
@@ -122,7 +152,9 @@
                 youtube_player_title: "{{ i18n_youtube_player_title|escapejs }}",
                 stats_words: "{{ i18n_stats_words|escapejs }}",
                 stats_chars: "{{ i18n_stats_chars|escapejs }}",
-                stats_sentences: "{{ i18n_stats_sentences|escapejs }}"
+                stats_sentences: "{{ i18n_stats_sentences|escapejs }}",
+                theme_to_light: "{{ i18n_theme_to_light|escapejs }}",
+                theme_to_dark: "{{ i18n_theme_to_dark|escapejs }}"
             };
         </script>
         <script src="{% static 'js/base.js' %}"></script>

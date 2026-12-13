@@ -71,5 +71,9 @@
     "stats_words": "Words",
     "stats_chars": "Characters",
     "stats_sentences": "Sentences"
+  },
+  "theme": {
+    "to_light": "Switch to light theme",
+    "to_dark": "Switch to dark theme"
   }
 }

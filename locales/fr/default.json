@@ -71,5 +71,9 @@
     "stats_words": "Mots",
     "stats_chars": "Caractères",
     "stats_sentences": "Phrases"
+  },
+  "theme": {
+    "to_light": "Passer au thème clair",
+    "to_dark": "Passer au thème sombre"
   }
 }

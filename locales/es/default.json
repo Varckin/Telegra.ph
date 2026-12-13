@@ -71,5 +71,9 @@
     "stats_words": "Palabras",
     "stats_chars": "Caracteres",
     "stats_sentences": "Oraciones"
+  },
+  "theme": {
+    "to_light": "Cambiar al tema claro",
+    "to_dark": "Cambiar al tema oscuro"
   }
 }

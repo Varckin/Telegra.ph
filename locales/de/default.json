@@ -71,5 +71,9 @@
     "stats_words": "Wörter",
     "stats_chars": "Zeichen",
     "stats_sentences": "Sätze"
+  },
+  "theme": {
+    "to_light": "Zum hellen Design wechseln",
+    "to_dark": "Zum dunklen Design wechseln"
   }
 }

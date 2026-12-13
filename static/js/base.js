@@ -52,6 +52,52 @@
             .replace(/'/g, '&#39;');
     }
 
+    var THEME_STORAGE_KEY = 'quicknote-theme';
+    var THEME_COLORS = { dark: '#0b0d12', light: '#f4f5f9' };
+
+    function getStoredTheme() {
+        try {
+            return localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function applyTheme(theme, persist) {
+        var root = document.documentElement;
+        var isLight = theme === 'light';
+        if (isLight) {
+            root.setAttribute('data-theme', 'light');
+        } else {
+            root.removeAttribute('data-theme');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.setAttribute('content', isLight ? THEME_COLORS.light : THEME_COLORS.dark);
+        }
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            toggle.setAttribute('aria-label', t(isLight ? 'theme_to_dark' : 'theme_to_light', isLight ? 'Switch to dark theme' : 'Switch to light theme'));
+        }
+        if (persist) {
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, theme);
+            } catch (e) {  }
+        }
+    }
+
+    function initTheme() {
+        var toggle = document.getElementById('theme-toggle');
+        if (!toggle) {
+            return;
+        }
+        applyTheme(getStoredTheme() === 'light' ? 'light' : 'dark', false);
+        toggle.addEventListener('click', function () {
+            var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            applyTheme(isLight ? 'dark' : 'light', true);
+        });
+    }
+
     function formatDateTime(isoString) {
         var date = new Date(isoString);
         if (isNaN(date.getTime())) {
@@ -855,6 +901,7 @@
     }
 
     function init() {
+        initTheme();
         initCreatePage();
         initEditPage();
     }
