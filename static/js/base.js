@@ -8,6 +8,7 @@
     };
 
     var EDIT_META_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+    var AUTHOR_META_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 19a8 4 0 0 1 16 0v2"/><path d="M4 19v2"/></svg>';
 
     var LOCALE_MAP = {
         en: 'en-US',
@@ -543,6 +544,7 @@
 
         var titleInput = createForm.querySelector('input[name="title"]');
         var contentTextarea = createForm.querySelector('textarea[name="content"]');
+        var authorInput = createForm.querySelector('input[name="public_author"]');
         var editor = contentTextarea ? createEditor(contentTextarea) : null;
 
         if (editor && titleInput) {
@@ -567,6 +569,7 @@
             var formData = new FormData();
             formData.append('title', title);
             formData.append('content', content);
+            formData.append('public_author', authorInput ? authorInput.value.trim() : '');
 
             var csrfInput = createForm.querySelector('[name=csrfmiddlewaretoken]');
             var csrfToken = csrfInput ? csrfInput.value : '';
@@ -630,6 +633,7 @@
         var copyButton = document.getElementById('copy-link-button');
         var titleField = document.getElementById('edit-title');
         var contentField = document.getElementById('edit-content');
+        var authorField = document.getElementById('edit-author-byline');
 
         if (!viewer || !editorContainer || !titleField || !contentField) {
             return;
@@ -641,6 +645,7 @@
 
         var originalTitle = normalizeLineEndings(editForm.dataset.originalTitle || '');
         var originalContent = normalizeLineEndings(contentField.value);
+        var originalAuthorByline = authorField ? authorField.value : '';
 
         var editor = createEditor(contentField);
         editor.value(originalContent);
@@ -663,9 +668,35 @@
             editedLine.innerHTML = EDIT_META_ICON + escapeHtml(t('edited_prefix', 'edited') + ' ' + formatted);
         }
 
+        function updateAuthorByline(name, url) {
+            var meta = document.querySelector('.post-meta');
+            if (!meta) {
+                return;
+            }
+            var line = meta.querySelector('.author-line');
+            if (!name) {
+                if (line) {
+                    line.remove();
+                }
+                return;
+            }
+            if (!line) {
+                line = document.createElement('span');
+                line.className = 'meta-item author-line';
+                meta.insertBefore(line, meta.firstChild);
+            }
+            var label = escapeHtml(name);
+            line.innerHTML = url
+                ? AUTHOR_META_ICON + '<a href="' + escapeHtml(url) + '" target="_blank" rel="nofollow noopener">' + label + '</a>'
+                : AUTHOR_META_ICON + '<span>' + label + '</span>';
+        }
+
         function resetForm() {
             titleField.value = originalTitle;
             editor.value(originalContent);
+            if (authorField) {
+                authorField.value = originalAuthorByline;
+            }
         }
 
         function enterEditMode() {
@@ -749,6 +780,7 @@
             var formData = new FormData();
             formData.append('title', title);
             formData.append('content', content);
+            formData.append('public_author', authorField ? authorField.value.trim() : '');
             formData.append('csrfmiddlewaretoken', csrfToken);
 
             setButtonLoading(publishButton, true, t('saving', 'Saving…'));
@@ -792,6 +824,11 @@
 
                     if (data.updated_at) {
                         updateMetaEditTime(data.updated_at);
+                    }
+
+                    if (typeof data.author_name === 'string') {
+                        updateAuthorByline(data.author_name, data.author_url || '');
+                        originalAuthorByline = data.public_author || '';
                     }
 
                     originalTitle = title;

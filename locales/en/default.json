@@ -26,7 +26,8 @@
     "create_new": "Create new post",
     "back_home": "Back to home",
     "download_pdf": "Download PDF",
-    "copy_link": "Copy link"
+    "copy_link": "Copy link",
+    "author": "Author — Name or [Name](https://link)"
   },
   "error": {
     "page_not_found": "Page not found",

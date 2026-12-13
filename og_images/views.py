@@ -17,7 +17,10 @@ class PostCoverView(View):
         if request.headers.get("If-None-Match") == etag:
             response = HttpResponse(status=304)
         else:
-            response = HttpResponse(cover_png_bytes(post.title), content_type="image/png")
+            response = HttpResponse(
+                cover_png_bytes(post.title, author_name=post.author_name or None),
+                content_type="image/png",
+            )
             response["Cache-Control"] = OG_CACHE_CONTROL
         response["ETag"] = etag
         return response

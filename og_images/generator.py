@@ -1,5 +1,6 @@
 import io, math
 from functools import lru_cache
+from pathlib import Path
 from typing import List, Sequence, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -8,15 +9,35 @@ from og_images.config import (
     ACCENT,
     ACCENT_2,
     ACCENT_HOVER,
+    AUTHOR_NAME_COLOR,
     AURORA_GLOWS,
     BG_PRIMARY,
     BOLT_BOX,
     BOLT_POINTS,
+    BYLINE_DISC_SIZE,
+    BYLINE_GAP,
+    BYLINE_MAX_NAME_RATIO,
+    BYLINE_NAME_SIZE,
+    BYLINE_OFFSET_TOP,
+    BYLINE_RIGHT_RATIO,
+    CAT_ASSET,
+    CAT_FADE_PX,
+    CAT_RIGHT_MARGIN,
+    CAT_SHADOW_BLUR,
+    CAT_SHADOW_DY,
+    CAT_SHADOW_STRENGTH,
+    CAT_TOP_Y,
+    CAT_WIDTH,
     FONT_BRAND,
     FONT_MONO,
     FONT_TITLE,
     OG_HEIGHT,
     OG_WIDTH,
+    PERSON_BOX,
+    PERSON_STROKE_RATIO,
+    PERSON_TARGET_HEIGHT,
+    PERSON_VISUAL_HEIGHT,
+    PERSON_VISUAL_WIDTH,
     SITE_DOMAIN,
     SITE_NAME,
     TEXT_MUTED,
@@ -32,6 +53,8 @@ from og_images.config import (
 )
 from og_images.fonts import get_font
 
+
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 def _lerp(c1, c2, t: float) -> Tuple[int, int, int]:
     """Interpolate two RGB colors channel-wise by factor t."""
@@ -93,6 +116,72 @@ def _draw_bolt(draw: ImageDraw.ImageDraw, cx: float, cy: float, height: float, c
     left, top = cx - bw / 2, cy - bh / 2
     pts = [(left + (px - x0) * k, top + (py - y0) * k) for px, py in BOLT_POINTS]
     draw.polygon(pts, fill=color)
+
+@lru_cache(maxsize=4)
+def _cat_source() -> Image.Image:
+    """Load the bundled cat mascot cutout as a read-only RGBA image."""
+    return Image.open(ASSETS_DIR / CAT_ASSET).convert("RGBA")
+
+def _bottom_fade(cut: Image.Image, fade: int) -> Image.Image:
+    """Fade alpha to zero across the bottom rows with a linear per-row ramp."""
+    if fade <= 0:
+        return cut
+    fade = min(int(fade), cut.height)
+    for i in range(fade):
+        y = cut.height - fade + i
+        factor = 1.0 - i / max(fade - 1, 1)
+        row = cut.crop((0, y, cut.width, y + 1))
+        row.putalpha(row.getchannel("A").point(lambda v: int(v * factor)))
+        cut.paste(row, (0, y))
+    return cut
+
+@lru_cache(maxsize=8)
+def _cat_cut(width: int, fade: int) -> Image.Image:
+    """Return the cat cutout scaled to a pixel width with a faded bottom."""
+    src = _cat_source()
+    w = max(int(width), 1)
+    h = max(int(round(w * src.height / src.width)), 1)
+    cut = src.resize((w, h), Image.LANCZOS)
+    return _bottom_fade(cut, fade)
+
+def _paste_with_shadow(img: Image.Image, cut: Image.Image, x: float, y: float,
+                       blur: float, dy: float, strength: float) -> None:
+    """Paste a cutout with a soft drop shadow derived from its alpha."""
+    blur = max(int(round(blur)), 2)
+    alpha = cut.getchannel("A").point(lambda v: int(v * strength))
+    black = Image.new("RGBA", cut.size, (0, 0, 0, 255))
+    black.putalpha(alpha)
+    pad = blur * 2
+    halo = Image.new("RGBA", (cut.width + 2 * pad, cut.height + 2 * pad), (0, 0, 0, 0))
+    halo.alpha_composite(black, (pad, pad))
+    halo = halo.filter(ImageFilter.GaussianBlur(blur))
+    img.alpha_composite(halo, (int(x - pad), int(y - pad + dy)))
+    img.alpha_composite(cut, (int(x), int(y)))
+
+def _draw_cat(img: Image.Image, s: float) -> None:
+    """Draw the approved cat mascot floating in the top right corner."""
+    cut = _cat_cut(int(round(CAT_WIDTH * s)), int(round(CAT_FADE_PX * s)))
+    x = img.width - CAT_RIGHT_MARGIN * s - cut.width
+    y = CAT_TOP_Y * s
+    _paste_with_shadow(
+        img,
+        cut,
+        x,
+        y,
+        blur=CAT_SHADOW_BLUR * s,
+        dy=CAT_SHADOW_DY * s,
+        strength=CAT_SHADOW_STRENGTH,
+    )
+
+def _draw_person(draw: ImageDraw.ImageDraw, gx: float, gy: float, size: float, color,
+                 width: int) -> None:
+    """Draw a stroke person glyph; (gx, gy) is the glyph's visual top-left."""
+    k = size / PERSON_BOX
+    x, y = gx - 4 * k, gy - 3 * k
+    draw.ellipse([x + 8 * k, y + 3 * k, x + 16 * k, y + 11 * k], outline=color, width=width)
+    draw.arc([x + 4 * k, y + 15 * k, x + 20 * k, y + 23 * k], start=180, end=360, fill=color, width=width)
+    draw.line([x + 4 * k, y + 19 * k, x + 4 * k, y + 21 * k], fill=color, width=width)
+    draw.line([x + 20 * k, y + 19 * k, x + 20 * k, y + 21 * k], fill=color, width=width)
 
 def _paste_rounded(img: Image.Image, patch: Image.Image, box, radius: float) -> None:
     """Paste an RGBA patch into a box with rounded-corner masking."""
@@ -252,21 +341,66 @@ def _draw_multiline(draw: ImageDraw.ImageDraw, lines: Sequence[str], fnt,
         y += line_h
     return y
 
-def render_cover(title: str, width: int = OG_WIDTH, height: int = OG_HEIGHT) -> Image.Image:
-    """Render the branded OG cover image for a post title."""
+def _fit_author_name(draw: ImageDraw.ImageDraw, name: str, fnt, max_width: float) -> str:
+    """Truncate an author name with an ellipsis until it fits the given width."""
+    if draw.textlength(name, font=fnt) <= max_width:
+        return name
+    while name and draw.textlength(name + "…", font=fnt) > max_width:
+        name = name[:-1].rstrip()
+    return name + "…"
+
+def _draw_public_author(img: Image.Image, title_bottom: float, s: float,
+                        author_name: str) -> None:
+    """Draw the author signature: gradient disc with person glyph and the name."""
+    draw = ImageDraw.Draw(img)
+    name_f = get_font(FONT_BRAND, BYLINE_NAME_SIZE * s)
+    name = _fit_author_name(draw, author_name, name_f, img.width * BYLINE_MAX_NAME_RATIO)
+    nb = draw.textbbox((0, 0), name, font=name_f)
+    name_w = draw.textlength(name, font=name_f)
+    disc_d = BYLINE_DISC_SIZE * s
+    gap = BYLINE_GAP * s
+    glyph_h = PERSON_TARGET_HEIGHT * s
+    size = glyph_h * PERSON_BOX / PERSON_VISUAL_HEIGHT
+    group_w = disc_d + gap + name_w
+    x0 = img.width * BYLINE_RIGHT_RATIO - group_w
+    text_top = title_bottom + BYLINE_OFFSET_TOP * s
+    draw.text((x0 + disc_d + gap, text_top - nb[1]), name, font=name_f, fill=AUTHOR_NAME_COLOR + (255,))
+    mid_y = text_top + (nb[3] - nb[1]) / 2
+    disc_y = mid_y - disc_d / 2
+    disc = int(round(disc_d))
+    grad = _gradient_layer((disc, disc), ACCENT, ACCENT_2, 135.0)
+    mask = Image.new("L", (disc, disc), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, disc - 1, disc - 1], fill=255)
+    img.paste(grad, (int(x0), int(disc_y)), mask)
+    _draw_person(
+        draw,
+        x0 + (disc_d - size * PERSON_VISUAL_WIDTH / PERSON_BOX) / 2,
+        disc_y + (disc_d - glyph_h) / 2,
+        size,
+        (255, 255, 255, 255),
+        max(int(round(size * PERSON_STROKE_RATIO)), 2),
+    )
+
+def render_cover(title: str, width: int = OG_WIDTH, height: int = OG_HEIGHT,
+                 author_name: str | None = None) -> Image.Image:
+    """Render the branded OG cover image for a post title and optional author."""
     s = height / 630.0
     img = Image.new("RGBA", (width, height), BG_PRIMARY + (255,))
     img.alpha_composite(_glow_layer((width, height), AURORA_GLOWS))
     draw = ImageDraw.Draw(img)
     _brand_row(img, 52 * s, 46 * s, 62 * s, SITE_NAME, get_font(FONT_BRAND, 33 * s))
     lines, fnt = _fit_title(draw, title, width * TITLE_MAX_WIDTH_RATIO, s)
-    _draw_multiline(draw, lines, fnt, width / 2, height * 0.475)
+    bottom = _draw_multiline(draw, lines, fnt, width / 2, height * 0.475)
+    _draw_cat(img, s)
+    if author_name:
+        _draw_public_author(img, bottom, s, author_name)
     _footer_hairline(img, width * 0.10, width * 0.90, height - 92 * s)
     _domain_line(img, width / 2, height - 52 * s, get_font(FONT_MONO, 21 * s))
     return img
 
-def cover_png_bytes(title: str, width: int = OG_WIDTH, height: int = OG_HEIGHT) -> bytes:
+def cover_png_bytes(title: str, width: int = OG_WIDTH, height: int = OG_HEIGHT,
+                    author_name: str | None = None) -> bytes:
     """Render the OG cover and return it encoded as PNG bytes."""
     buffer = io.BytesIO()
-    render_cover(title, width, height).save(buffer, format="PNG", optimize=True)
+    render_cover(title, width, height, author_name).save(buffer, format="PNG", optimize=True)
     return buffer.getvalue()

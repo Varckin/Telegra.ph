@@ -1,3 +1,4 @@
+import json
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
@@ -14,6 +15,7 @@ from posts.services import (get_author_from_cookie, get_client_ip,
 
 
 def translate_message(request: HttpRequest, key: str, fallback: str) -> str:
+    """Translate a message key with the request translator and a fallback."""
     translator = getattr(request, "translator", None)
     if translator is not None:
         try:
@@ -23,6 +25,7 @@ def translate_message(request: HttpRequest, key: str, fallback: str) -> str:
     return fallback
 
 def rate_limited_response(request: HttpRequest) -> JsonResponse:
+    """Build the JSON error response returned when a rate limit trips."""
     return JsonResponse(
         {
             "error": translate_message(
@@ -34,13 +37,37 @@ def rate_limited_response(request: HttpRequest) -> JsonResponse:
         status=429
     )
 
+def author_json_ld(post: Post) -> str | None:
+    """Build script-safe schema.org structured data exposing the public author."""
+    if not post.author_name:
+        return None
+    author = {"@type": "Person", "name": post.author_name}
+    if post.author_url:
+        author["url"] = post.author_url
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": post.title,
+        "author": author,
+    }
+    return (
+        json.dumps(payload, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+
 class CreatePostView(View):
+    """Creates posts submitted by anonymous authors."""
+
     def get(self, request: HttpRequest) -> HttpResponse:
+        """Render the post creation page."""
         form = PostForm()
 
         return render(request, "posts/create.html", {"form": form})
 
     def post(self, request: HttpRequest) -> JsonResponse:
+        """Persist a validated post and bind it to the cookie author."""
         client_ip = get_client_ip(request)
         if rate_limit_exceeded(
             f"rate_limit:post_create:{client_ip}",
@@ -69,7 +96,10 @@ class CreatePostView(View):
         return response
 
 class PostDetailView(View):
+    """Serves a single post and applies edits from its cookie author."""
+
     def get(self, request: HttpRequest, slug: str) -> HttpResponse:
+        """Render the post page with optional author structured data."""
         post = get_object_or_404(Post, slug=slug)
         author = get_author_from_cookie(request)
 
@@ -78,10 +108,12 @@ class PostDetailView(View):
 
         return render(request, "posts/detail.html", {"post": post,
                                                      "html_content": html_content,
-                                                     "can_edit": can_edit
+                                                     "can_edit": can_edit,
+                                                     "json_ld": author_json_ld(post)
                                                      })
 
     def post(self, request: HttpRequest, slug: str) -> JsonResponse:
+        """Apply a validated edit and return the refreshed post data."""
         post = get_object_or_404(Post, slug=slug)
         author = get_author_from_cookie(request)
 
@@ -114,11 +146,15 @@ class PostDetailView(View):
             {
                 "success": True,
                 "new_content": new_html,
-                "updated_at": post.updated_at.isoformat()
+                "updated_at": post.updated_at.isoformat(),
+                "public_author": post.public_author,
+                "author_name": post.author_name,
+                "author_url": post.author_url,
             }
         )
 
 def set_language(request: HttpRequest) -> HttpResponse:
+    """Persist the chosen locale in a cookie."""
     if request.method == 'POST':
         locale = request.POST.get('locale')
         if locale in settings.LOCALE_AVAILABLE:

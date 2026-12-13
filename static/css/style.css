@@ -1848,3 +1848,19 @@ body.page-post {
         scroll-behavior: auto !important;
     }
 }
+.telegraph-input.author-input,
+.edit-input.author-input {
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    padding: 0.55rem 0;
+}
+
+.meta-item.author-line a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.meta-item.author-line a:hover {
+    color: var(--accent-hover);
+}

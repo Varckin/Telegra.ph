@@ -5,6 +5,7 @@
 
 {% block og_meta %}
     {% og_image_url request post.slug as og_image %}
+    {% if json_ld %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endif %}
     <meta property="og:title" content="{{ post.title|escape }}" />
     <meta property="og:description" content="{{ post.content|striptags|truncatechars:200|escape }}" />
     <meta property="og:type" content="article" />
@@ -55,6 +56,20 @@
             <h1 id="post-title-view" class="post-title">{{ post.title }}</h1>
 
             <div class="post-meta">
+                {% if post.author_name %}
+                <span class="meta-item author-line">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="7" r="4"/>
+                        <path d="M4 19a8 4 0 0 1 16 0v2"/>
+                        <path d="M4 19v2"/>
+                    </svg>
+                    {% if post.author_url %}
+                    <a href="{{ post.author_url }}" target="_blank" rel="nofollow noopener">{{ post.author_name }}</a>
+                    {% else %}
+                    <span>{{ post.author_name }}</span>
+                    {% endif %}
+                </span>
+                {% endif %}
                 <span class="meta-item created-at">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -136,6 +151,19 @@
                     rows="15"
                     placeholder="{% translate 'post.content' %}"
                 >{{ post.content }}</textarea>
+            </div>
+
+            <div class="edit-form-group">
+                <input
+                    type="text"
+                    id="edit-author-byline"
+                    name="public_author"
+                    class="edit-input author-input"
+                    placeholder="{% translate 'post.author' %}"
+                    aria-label="{% translate 'post.author' %}"
+                    maxlength="512"
+                    value="{{ post.public_author }}"
+                >
             </div>
 
             <div class="edit-actions">
