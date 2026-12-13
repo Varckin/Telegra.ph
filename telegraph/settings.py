@@ -39,7 +39,8 @@ BASE_APPS = [
 
 PROD_APPS = [
     'pdf_generator',
-    'visitor_tracking'
+    'visitor_tracking',
+    'og_images'
 ]
 
 MIDDLEWARE = [

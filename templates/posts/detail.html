@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 {% load static %}
 {% load locale_tags %}
+{% load og_images %}
 
 {% block og_meta %}
+    {% og_image_url request post.slug as og_image %}
     <meta property="og:title" content="{{ post.title|escape }}" />
     <meta property="og:description" content="{{ post.content|striptags|truncatechars:200|escape }}" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="{{ request.build_absolute_uri }}" />
-    <meta property="og:image" content="{% static 'img/preview.jpg' %}" />
+    <meta property="og:image" content="{{ og_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="{{ post.title|escape }}" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ post.title|escape }}" />
     <meta name="twitter:description" content="{{ post.content|striptags|truncatechars:200|escape }}" />
-    <meta name="twitter:image" content="{% static 'img/preview.jpg' %}" />
+    <meta name="twitter:image" content="{{ og_image }}" />
 {% endblock %}
 
 {% block title %}{{ post.title }}{% endblock %}

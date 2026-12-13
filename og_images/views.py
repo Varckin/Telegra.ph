@@ -1,0 +1,23 @@
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404
+from django.views import View
+
+from og_images.config import OG_CACHE_CONTROL
+from og_images.generator import cover_png_bytes
+from posts.models import Post
+
+
+class PostCoverView(View):
+    """Serves the generated OG cover PNG for a single post."""
+
+    def get(self, request: HttpRequest, slug: str) -> HttpResponse:
+        """Render the cover in memory per request and answer 304 on matching ETags."""
+        post = get_object_or_404(Post, slug=slug)
+        etag = f'"{post.slug}-{post.updated_at.timestamp():.6f}"'
+        if request.headers.get("If-None-Match") == etag:
+            response = HttpResponse(status=304)
+        else:
+            response = HttpResponse(cover_png_bytes(post.title), content_type="image/png")
+            response["Cache-Control"] = OG_CACHE_CONTROL
+        response["ETag"] = etag
+        return response
