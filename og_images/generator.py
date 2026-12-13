@@ -18,8 +18,8 @@ from og_images.config import (
     BYLINE_GAP,
     BYLINE_MAX_NAME_RATIO,
     BYLINE_NAME_SIZE,
-    BYLINE_OFFSET_TOP,
-    BYLINE_RIGHT_RATIO,
+    BYLINE_ABOVE_GAP,
+    BYLINE_RIGHT_MARGIN,
     CAT_ASSET,
     CAT_FADE_PX,
     CAT_RIGHT_MARGIN,
@@ -349,7 +349,7 @@ def _fit_author_name(draw: ImageDraw.ImageDraw, name: str, fnt, max_width: float
         name = name[:-1].rstrip()
     return name + "…"
 
-def _draw_public_author(img: Image.Image, title_bottom: float, s: float,
+def _draw_public_author(img: Image.Image, hairline_y: float, s: float,
                         author_name: str) -> None:
     """Draw the author signature: gradient disc with person glyph and the name."""
     draw = ImageDraw.Draw(img)
@@ -362,11 +362,11 @@ def _draw_public_author(img: Image.Image, title_bottom: float, s: float,
     glyph_h = PERSON_TARGET_HEIGHT * s
     size = glyph_h * PERSON_BOX / PERSON_VISUAL_HEIGHT
     group_w = disc_d + gap + name_w
-    x0 = img.width * BYLINE_RIGHT_RATIO - group_w
-    text_top = title_bottom + BYLINE_OFFSET_TOP * s
+    x0 = img.width - BYLINE_RIGHT_MARGIN * s - group_w
+    disc_y = hairline_y - BYLINE_ABOVE_GAP * s - disc_d
+    mid_y = disc_y + disc_d / 2
+    text_top = mid_y - (nb[3] - nb[1]) / 2
     draw.text((x0 + disc_d + gap, text_top - nb[1]), name, font=name_f, fill=AUTHOR_NAME_COLOR + (255,))
-    mid_y = text_top + (nb[3] - nb[1]) / 2
-    disc_y = mid_y - disc_d / 2
     disc = int(round(disc_d))
     grad = _gradient_layer((disc, disc), ACCENT, ACCENT_2, 135.0)
     mask = Image.new("L", (disc, disc), 0)
@@ -390,11 +390,12 @@ def render_cover(title: str, width: int = OG_WIDTH, height: int = OG_HEIGHT,
     draw = ImageDraw.Draw(img)
     _brand_row(img, 52 * s, 46 * s, 62 * s, SITE_NAME, get_font(FONT_BRAND, 33 * s))
     lines, fnt = _fit_title(draw, title, width * TITLE_MAX_WIDTH_RATIO, s)
-    bottom = _draw_multiline(draw, lines, fnt, width / 2, height * 0.475)
+    _draw_multiline(draw, lines, fnt, width / 2, height * 0.475)
     _draw_cat(img, s)
+    hairline_y = height - 92 * s
     if author_name:
-        _draw_public_author(img, bottom, s, author_name)
-    _footer_hairline(img, width * 0.10, width * 0.90, height - 92 * s)
+        _draw_public_author(img, hairline_y, s, author_name)
+    _footer_hairline(img, width * 0.10, width * 0.90, hairline_y)
     _domain_line(img, width / 2, height - 52 * s, get_font(FONT_MONO, 21 * s))
     return img
 

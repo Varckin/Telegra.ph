@@ -59,13 +59,16 @@
         }
         var locale = LOCALE_MAP[window.appLocale] || LOCALE_MAP.en;
         try {
-            return date.toLocaleString(locale, {
+            var datePart = date.toLocaleDateString(locale, {
                 day: '2-digit',
                 month: '2-digit',
-                year: 'numeric',
+                year: 'numeric'
+            });
+            var timePart = date.toLocaleTimeString(locale, {
                 hour: '2-digit',
                 minute: '2-digit'
             });
+            return datePart + ' ' + timePart;
         } catch (e) {
             return date.toLocaleString();
         }
