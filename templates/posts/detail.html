@@ -144,6 +144,19 @@
             </div>
 
             <div class="edit-form-group">
+                <input
+                    type="text"
+                    id="edit-author-byline"
+                    name="author_byline"
+                    class="edit-input author-input"
+                    placeholder="{% translate 'post.author' %}"
+                    aria-label="{% translate 'post.author' %}"
+                    maxlength="512"
+                    value="{{ post.author_byline }}"
+                >
+            </div>
+
+            <div class="edit-form-group">
                 <textarea
                     id="edit-content"
                     name="content"
@@ -151,19 +164,6 @@
                     rows="15"
                     placeholder="{% translate 'post.content' %}"
                 >{{ post.content }}</textarea>
-            </div>
-
-            <div class="edit-form-group">
-                <input
-                    type="text"
-                    id="edit-author-byline"
-                    name="public_author"
-                    class="edit-input author-input"
-                    placeholder="{% translate 'post.author' %}"
-                    aria-label="{% translate 'post.author' %}"
-                    maxlength="512"
-                    value="{{ post.public_author }}"
-                >
             </div>
 
             <div class="edit-actions">
