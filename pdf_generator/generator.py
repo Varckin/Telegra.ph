@@ -8,7 +8,7 @@ from django.http import HttpRequest
 from i18n.sync.translator import Translator
 from posts.models import Post
 from posts.services import safe_markdown
-from pdf_generator.config import SITE_NAME, CSS_PDF_PATH
+from pdf_generator.config import SITE_NAME, CSS_PDF_PATH, CAT_IMAGE_PATH
 
 
 _css_cache: Optional[str] = None
@@ -51,6 +51,10 @@ def _get_render_request(request: Optional[HttpRequest]):
     )
     return SimpleNamespace(translator=translator, locale=settings.LOCALE_DEFAULT)
 
+def _get_cat_image_uri() -> str:
+    path = settings.BASE_DIR / CAT_IMAGE_PATH
+    return path.as_uri() if path.is_file() else ''
+
 def post_to_pdf(post: Post, request: Optional[HttpRequest] = None) -> bytes:
     """
     Generate PDF bytes for the given Post object.
@@ -63,6 +67,7 @@ def post_to_pdf(post: Post, request: Optional[HttpRequest] = None) -> bytes:
         'content_html': pdf_safe_text(content_html),
         'title': pdf_safe_text(post.title),
         'site_name': SITE_NAME,
+        'cat_image_url': _get_cat_image_uri(),
         'request': _get_render_request(request),
     })
 

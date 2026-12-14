@@ -27,7 +27,7 @@
     "back_home": "Wróć do strony głównej",
     "download_pdf": "Pobierz PDF",
     "copy_link": "Kopiuj link",
-    "author": "Autor — Imię lub [Imię](https://odnośnik)"
+    "author": "Autor"
   },
   "error": {
     "page_not_found": "Strona nie znaleziona",

@@ -27,7 +27,7 @@
     "back_home": "Zurück zur Startseite",
     "download_pdf": "PDF herunterladen",
     "copy_link": "Link kopieren",
-    "author": "Autor — Name oder [Name](https://Link)"
+    "author": "Autor"
   },
   "error": {
     "page_not_found": "Seite nicht gefunden",

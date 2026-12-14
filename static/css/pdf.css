@@ -69,11 +69,25 @@ body {
     page-break-inside: avoid;
 }
 
+.pdf-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10pt;
+}
+
 .pdf-brand {
     display: flex;
     align-items: center;
     gap: 6pt;
-    margin-bottom: 10pt;
+}
+
+.pdf-brand-cat {
+    width: 26pt;
+    height: 26pt;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 0.8pt solid #e5e7eb;
 }
 
 .pdf-brand-logo {
@@ -125,6 +139,11 @@ body {
     height: 9.5pt;
     margin-right: 4pt;
     vertical-align: -1pt;
+}
+
+.pdf-meta-item a {
+    color: inherit;
+    text-decoration: none;
 }
 
 .pdf-rule {

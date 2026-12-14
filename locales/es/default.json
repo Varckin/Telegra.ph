@@ -27,7 +27,7 @@
     "back_home": "Volver al inicio",
     "download_pdf": "Descargar PDF",
     "copy_link": "Copiar enlace",
-    "author": "Autor — Nombre o [Nombre](https://enlace)"
+    "author": "Autor"
   },
   "error": {
     "page_not_found": "Página no encontrada",

@@ -27,7 +27,7 @@
     "back_home": "返回首页",
     "download_pdf": "下载PDF",
     "copy_link": "复制链接",
-    "author": "作者 — 名字或 [名字](https://链接)"
+    "author": "作者"
   },
   "error": {
     "page_not_found": "页面未找到",

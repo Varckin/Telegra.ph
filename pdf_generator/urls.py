@@ -3,5 +3,5 @@ from pdf_generator.views import DownloadPostPDFView
 
 
 urlpatterns = [
-    path("<slug:slug>/pdf/", DownloadPostPDFView.as_view(), name="post_pdf")
+    path("<slug:slug>", DownloadPostPDFView.as_view(), name="post_pdf")
 ]

@@ -33,6 +33,11 @@
     var expandTimer = null;
     var collapseTimer = null;
     var lastSignature = '';
+    var lastUserAction = 0;
+
+    function markUserAction() {
+        lastUserAction = Date.now();
+    }
 
     function expandSidebar() {
         clearTimeout(collapseTimer);
@@ -57,17 +62,31 @@
     }
 
     function initSidebarToggle() {
+        document.addEventListener('keydown', markUserAction, true);
+        document.addEventListener('pointerdown', function (event) {
+            markUserAction();
+            if (!sidebar.contains(event.target)) {
+                collapseSidebar();
+            }
+        }, true);
         sidebar.addEventListener('mouseenter', scheduleExpand);
         sidebar.addEventListener('mouseleave', scheduleCollapse);
-        sidebar.addEventListener('focusin', scheduleExpand);
+        sidebar.addEventListener('focusin', function () {
+            if (Date.now() - lastUserAction > 1000) {
+                return;
+            }
+            scheduleExpand();
+        });
         sidebar.addEventListener('focusout', function (event) {
             if (!sidebar.contains(event.relatedTarget)) {
                 scheduleCollapse();
             }
         });
-        document.addEventListener('pointerdown', function (event) {
-            if (!sidebar.contains(event.target)) {
-                collapseSidebar();
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                clearTimeout(expandTimer);
+                clearTimeout(collapseTimer);
+                sidebar.classList.remove('expanded');
             }
         });
     }

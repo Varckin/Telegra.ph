@@ -27,7 +27,7 @@
     "back_home": "На главную",
     "download_pdf": "Скачать PDF",
     "copy_link": "Копировать ссылку",
-    "author": "Автор — Имя или [Имя](https://ссылка)"
+    "author": "Автор"
   },
   "error": {
     "page_not_found": "Страница не найдена",

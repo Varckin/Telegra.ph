@@ -16,18 +16,35 @@
     </div>
 
     <header class="pdf-header">
-        <div class="pdf-brand">
-            <span class="pdf-brand-logo">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" aria-hidden="true">
-                    <path d="M13.5 2 4.8 13.4h5.6L9.9 22l9.3-12h-6.2l.5-8z"/>
-                </svg>
-            </span>
-            <span class="pdf-brand-name">{% translate 'site.title' %}</span>
+        <div class="pdf-brand-row">
+            <div class="pdf-brand">
+                <span class="pdf-brand-logo">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" aria-hidden="true">
+                        <path d="M13.5 2 4.8 13.4h5.6L9.9 22l9.3-12h-6.2l.5-8z"/>
+                    </svg>
+                </span>
+                <span class="pdf-brand-name">{% translate 'site.title' %}</span>
+            </div>
+            {% if cat_image_url %}
+            <img class="pdf-brand-cat" src="{{ cat_image_url }}" alt="">
+            {% endif %}
         </div>
 
         <h1 class="pdf-title">{{ post.title }}</h1>
 
         <div class="pdf-meta">
+            {% if post.author_name %}
+            <span class="pdf-meta-item">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path fill="#8a94a6" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                {% if post.author_url %}
+                <a href="{{ post.author_url }}">{{ post.author_name }}</a>
+                {% else %}
+                <span>{{ post.author_name }}</span>
+                {% endif %}
+            </span>
+            {% endif %}
             <span class="pdf-meta-item">
                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path fill="#8a94a6" d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V9h14v10zm0-12H5V5h14v2z"/>
