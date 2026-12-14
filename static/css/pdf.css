@@ -65,29 +65,24 @@ body {
 }
 
 .pdf-header {
+    position: relative;
     margin-bottom: 14pt;
     page-break-inside: avoid;
-}
-
-.pdf-brand-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10pt;
 }
 
 .pdf-brand {
     display: flex;
     align-items: center;
     gap: 6pt;
+    margin-bottom: 10pt;
 }
 
 .pdf-brand-cat {
-    width: 26pt;
+    position: absolute;
+    top: 0;
+    right: 0;
     height: 26pt;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 0.8pt solid #e5e7eb;
+    width: auto;
 }
 
 .pdf-brand-logo {

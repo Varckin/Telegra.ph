@@ -16,19 +16,17 @@
     </div>
 
     <header class="pdf-header">
-        <div class="pdf-brand-row">
-            <div class="pdf-brand">
-                <span class="pdf-brand-logo">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" aria-hidden="true">
-                        <path d="M13.5 2 4.8 13.4h5.6L9.9 22l9.3-12h-6.2l.5-8z"/>
-                    </svg>
-                </span>
-                <span class="pdf-brand-name">{% translate 'site.title' %}</span>
-            </div>
-            {% if cat_image_url %}
-            <img class="pdf-brand-cat" src="{{ cat_image_url }}" alt="">
-            {% endif %}
+        <div class="pdf-brand">
+            <span class="pdf-brand-logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" aria-hidden="true">
+                    <path d="M13.5 2 4.8 13.4h5.6L9.9 22l9.3-12h-6.2l.5-8z"/>
+                </svg>
+            </span>
+            <span class="pdf-brand-name">{% translate 'site.title' %}</span>
         </div>
+        {% if cat_image_url %}
+        <img class="pdf-brand-cat" src="{{ cat_image_url }}" alt="">
+        {% endif %}
 
         <h1 class="pdf-title">{{ post.title }}</h1>
 
