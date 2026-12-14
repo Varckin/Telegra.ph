@@ -1,4 +1,4 @@
-import markdown, nh3, ipaddress, re
+import markdown, nh3, ipaddress, re, hashlib
 from typing import Optional
 from urllib.parse import urlsplit
 from django.conf import settings
@@ -125,6 +125,25 @@ def rate_limit_exceeded(key: str, limit: int, window: int) -> bool:
     except Exception:
         return False
     return count > limit
+
+def author_token_hash(request: HttpRequest) -> str:
+    """Return a short digest of the author cookie token for cache keys."""
+    token = request.COOKIES.get(CONSTANTS.AUTHOR_COOKIE_NAME, "")
+    if not token:
+        return ""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()[:32]
+
+def rate_limit_request(request: HttpRequest, scope: str, limit: int, window: int) -> bool:
+    """Rate limit a request independently by client IP and author token."""
+    ip = get_client_ip(request)
+    if rate_limit_exceeded(f"rate_limit:{scope}:ip:{ip or 'unknown'}", limit, window):
+        return True
+
+    token_hash = author_token_hash(request)
+    if token_hash and rate_limit_exceeded(f"rate_limit:{scope}:token:{token_hash}", limit, window):
+        return True
+
+    return False
 
 def safe_redirect_path(request: HttpRequest) -> str:
     referer = request.META.get("HTTP_REFERER", "")

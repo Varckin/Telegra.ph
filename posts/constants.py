@@ -18,5 +18,8 @@ class PostConstants:
     RATE_LIMIT_WINDOW_SECONDS: int = 600
     RATE_LIMIT_CREATE_MAX: int = 10
     RATE_LIMIT_EDIT_MAX: int = 30
+    RATE_LIMIT_VIEW_MAX: int = 120
+    RATE_LIMIT_COVER_MAX: int = 60
+    RATE_LIMIT_PDF_MAX: int = 20
 
 CONSTANTS = PostConstants()

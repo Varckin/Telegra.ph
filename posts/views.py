@@ -7,10 +7,9 @@ from django.views import View
 from posts.constants import CONSTANTS
 from posts.forms import PostForm
 from posts.models import Post
-from posts.services import (get_author_from_cookie, get_client_ip,
-                            rate_limit_exceeded, safe_redirect_path,
-                            safe_markdown, set_author_cookie,
-                            set_locale_cookie,
+from posts.services import (get_author_from_cookie, rate_limit_request,
+                            safe_redirect_path, safe_markdown,
+                            set_author_cookie, set_locale_cookie,
                             get_or_create_author_from_cookie)
 
 
@@ -24,9 +23,9 @@ def translate_message(request: HttpRequest, key: str, fallback: str) -> str:
             return fallback
     return fallback
 
-def rate_limited_response(request: HttpRequest) -> JsonResponse:
+def rate_limited_response(request: HttpRequest, retry_after: int = 0) -> JsonResponse:
     """Build the JSON error response returned when a rate limit trips."""
-    return JsonResponse(
+    response = JsonResponse(
         {
             "error": translate_message(
                 request,
@@ -36,6 +35,24 @@ def rate_limited_response(request: HttpRequest) -> JsonResponse:
         },
         status=429
     )
+    if retry_after > 0:
+        response["Retry-After"] = str(retry_after)
+    return response
+
+def rate_limited_page_response(request: HttpRequest, retry_after: int = 0) -> HttpResponse:
+    """Build the plain text response returned when a GET rate limit trips."""
+    response = HttpResponse(
+        translate_message(
+            request,
+            "post.rate_limited",
+            "Too many requests. Please try again later."
+        ),
+        status=429,
+        content_type="text/plain"
+    )
+    if retry_after > 0:
+        response["Retry-After"] = str(retry_after)
+    return response
 
 def author_json_ld(post: Post) -> str | None:
     """Build script-safe schema.org structured data exposing the public author."""
@@ -68,13 +85,13 @@ class CreatePostView(View):
 
     def post(self, request: HttpRequest) -> JsonResponse:
         """Persist a validated post and bind it to the cookie author."""
-        client_ip = get_client_ip(request)
-        if rate_limit_exceeded(
-            f"rate_limit:post_create:{client_ip}",
+        if rate_limit_request(
+            request,
+            "post_create",
             CONSTANTS.RATE_LIMIT_CREATE_MAX,
             CONSTANTS.RATE_LIMIT_WINDOW_SECONDS
         ):
-            return rate_limited_response(request)
+            return rate_limited_response(request, CONSTANTS.RATE_LIMIT_WINDOW_SECONDS)
 
         form = PostForm(request.POST)
 
@@ -100,6 +117,14 @@ class PostDetailView(View):
 
     def get(self, request: HttpRequest, slug: str) -> HttpResponse:
         """Render the post page with optional author structured data."""
+        if rate_limit_request(
+            request,
+            "post_view",
+            CONSTANTS.RATE_LIMIT_VIEW_MAX,
+            CONSTANTS.RATE_LIMIT_WINDOW_SECONDS
+        ):
+            return rate_limited_page_response(request, CONSTANTS.RATE_LIMIT_WINDOW_SECONDS)
+
         post = get_object_or_404(Post, slug=slug)
         author = get_author_from_cookie(request)
 
@@ -123,13 +148,13 @@ class PostDetailView(View):
                 status=403
             )
 
-        client_ip = get_client_ip(request)
-        if rate_limit_exceeded(
-            f"rate_limit:post_edit:{post.pk}:{client_ip}",
+        if rate_limit_request(
+            request,
+            f"post_edit:{post.pk}",
             CONSTANTS.RATE_LIMIT_EDIT_MAX,
             CONSTANTS.RATE_LIMIT_WINDOW_SECONDS
         ):
-            return rate_limited_response(request)
+            return rate_limited_response(request, CONSTANTS.RATE_LIMIT_WINDOW_SECONDS)
 
         form = PostForm(request.POST, instance=post)
 
